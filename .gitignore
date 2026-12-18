@@ -18,3 +18,7 @@ deploy/secrets/*
 !deploy/secrets/.gitkeep
 backups/
 .superpowers/
+
+# Página do projeto (gerada)
+pages/docs/
+_site/

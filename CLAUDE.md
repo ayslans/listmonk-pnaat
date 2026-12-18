@@ -41,7 +41,7 @@ Em conflito, este arquivo vence. Para ferramentas que leem `AGENTS.md`, aponte p
 | `dev/` | Ambiente de desenvolvimento em Docker (`dev/docker-compose.yml`) |
 | `deploy/`, `docker-compose.prod.yml` | Produção local (imagem própria, Caddy, Tailscale, backup, testes) |
 
-Não altere sem pedido explícito: `Dockerfile`, `docker-compose.yml`, `docker-entrypoint.sh`, `.dockerignore`, `.goreleaser.yml` (release do upstream) e `.github/workflows` (CI do upstream, não roda aqui).
+Não altere sem pedido explícito: `Dockerfile`, `docker-compose.yml`, `docker-entrypoint.sh`, `.dockerignore`, `.goreleaser.yml` (release do upstream). Em `.github/workflows` há só `.github/workflows/pages.yml`, que publica a página do projeto (`pages/`) no GitHub Pages; os workflows do upstream foram removidos.
 
 ## Fluxo de dados
 

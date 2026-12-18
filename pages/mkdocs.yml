@@ -1,0 +1,45 @@
+# Página do projeto no GitHub Pages. O conteúdo vem do README.md e do deploy/README.md (ver pages/build.sh).
+site_name: listmonk PNAAT
+site_url: https://ayslans.github.io/listmonk-pnaat/
+site_description: listmonk auto-hospedado com stack de produção em Docker na WSL
+repo_url: https://github.com/ayslans/listmonk-pnaat
+repo_name: ayslans/listmonk-pnaat
+edit_uri: ""
+docs_dir: docs
+site_dir: ../_site
+
+nav:
+  - Visão geral: index.md
+  - Manual de operação: operacao.md
+
+theme:
+  name: material
+  language: pt-BR
+  logo: assets/logo.svg
+  favicon: assets/logo.svg
+  features:
+    - navigation.sections
+    - toc.follow
+    - content.code.copy
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      toggle: { icon: material/weather-night, name: Tema escuro }
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      toggle: { icon: material/weather-sunny, name: Tema claro }
+
+markdown_extensions:
+  - admonition
+  - tables
+  - attr_list
+  - md_in_html
+  # Âncoras com acento, iguais às do GitHub, para o sumário do README funcionar no site.
+  - toc:
+      permalink: true
+      slugify: !!python/object/apply:pymdownx.slugs.slugify { kwds: { case: lower } }
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
