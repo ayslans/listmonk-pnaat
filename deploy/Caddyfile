@@ -1,0 +1,19 @@
+{
+	auto_https off
+	admin off
+}
+
+:8080 {
+	# Webhooks de bounce (/webhooks/service/*) e OIDC (/auth/oidc) ficam fora da
+	# allowlist de proposito (fora do escopo). Se forem ativados, inclua no @public.
+	@public path /subscription/* /link/* /campaign/* /archive /archive/* /archive.xml /api/public/* /public/* /uploads/* /health /robots.txt /
+
+	handle @public {
+		reverse_proxy app:9000
+	}
+
+	handle {
+		header X-Blocked 1
+		respond 404
+	}
+}

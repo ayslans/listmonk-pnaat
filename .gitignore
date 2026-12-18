@@ -1,0 +1,20 @@
+static/public/static/altcha.umd.js
+static/admin/dist/
+static/admin/assets/js/email-builder/dist/
+docs/site/public/
+scripts/.icons/
+.vscode/
+
+config.toml
+docker-compose.override.yml
+node_modules
+listmonk
+dist/*
+uploads/
+
+# Producao Docker
+deploy/.env
+deploy/secrets/*
+!deploy/secrets/.gitkeep
+backups/
+.superpowers/

@@ -1,0 +1,131 @@
+name: listmonk
+
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    networks: [internal]
+    environment:
+      POSTGRES_USER: listmonk
+      POSTGRES_DB: listmonk
+      POSTGRES_PASSWORD_FILE: /run/secrets/db_password
+      TZ: ${TZ}
+    secrets: [db_password]
+    volumes:
+      - listmonk-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U listmonk -d listmonk"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+
+  app:
+    build:
+      context: .
+      dockerfile: deploy/Dockerfile
+      args:
+        LISTMONK_VERSION: ${LISTMONK_VERSION}
+    image: listmonk-local:${LISTMONK_VERSION}
+    restart: unless-stopped
+    init: true
+    user: "1000:1000"
+    stop_grace_period: 30s
+    networks: [internal]
+    depends_on:
+      db:
+        condition: service_healthy
+    command:
+      - sh
+      - -c
+      - "./listmonk --install --idempotent --yes --config '' && ./listmonk --upgrade --yes --config '' && exec ./listmonk --config ''"
+    environment:
+      PUID: "1000"
+      PGID: "1000"
+      LISTMONK_app__address: 0.0.0.0:9000
+      LISTMONK_db__host: db
+      LISTMONK_db__port: "5432"
+      LISTMONK_db__user: listmonk
+      LISTMONK_db__database: listmonk
+      LISTMONK_db__ssl_mode: disable
+      LISTMONK_db__password_FILE: /run/secrets/db_password
+      LISTMONK_ADMIN_USER: ${LISTMONK_ADMIN_USER:?defina LISTMONK_ADMIN_USER em deploy/.env}
+      LISTMONK_ADMIN_PASSWORD_FILE: /run/secrets/admin_password
+      TZ: ${TZ}
+    secrets: [db_password, admin_password]
+    ports:
+      - "127.0.0.1:${APP_HOST_PORT:-9000}:9000"
+    volumes:
+      - listmonk-uploads:/listmonk/uploads
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:9000/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  tailscale:
+    image: tailscale/tailscale:v1.90.9
+    restart: unless-stopped
+    hostname: ${TS_HOSTNAME:?defina TS_HOSTNAME em deploy/.env}
+    networks: [internal]
+    depends_on:
+      caddy:
+        condition: service_started
+    environment:
+      TS_HOSTNAME: ${TS_HOSTNAME}
+      TS_AUTHKEY: file:/run/secrets/ts_authkey
+      TS_STATE_DIR: /var/lib/tailscale
+      # Modo kernel (tun): com userspace o Funnel não recebia conexões de entrada.
+      TS_USERSPACE: "false"
+      TS_SERVE_CONFIG: /config/serve.json
+      TS_EXTRA_ARGS: --advertise-tags=tag:listmonk
+    cap_add: [NET_ADMIN]
+    devices: ["/dev/net/tun:/dev/net/tun"]
+    secrets: [ts_authkey]
+    volumes:
+      - tailscale-state:/var/lib/tailscale
+      - ./deploy/tailscale-serve.json:/config/serve.json:ro
+
+  caddy:
+    image: caddy:2.10-alpine
+    restart: unless-stopped
+    networks: [internal]
+    depends_on:
+      app:
+        condition: service_healthy
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+
+  backup:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    networks: [internal]
+    entrypoint: ["sh", "/backup.sh"]
+    command: ["loop"]
+    environment:
+      TZ: ${TZ:?defina TZ em deploy/.env}
+      BACKUP_HOUR: ${BACKUP_HOUR}
+    secrets: [db_password]
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - ./deploy/backup/backup.sh:/backup.sh:ro
+      - ./backups:/backups
+      - ${BACKUP_HOST_DIR:?defina BACKUP_HOST_DIR em deploy/.env}:/offsite
+
+networks:
+  internal:
+
+volumes:
+  listmonk-db:
+  listmonk-uploads:
+  tailscale-state:
+
+secrets:
+  db_password:
+    file: ./deploy/secrets/db_password
+  admin_password:
+    file: ./deploy/secrets/admin_password
+  ts_authkey:
+    file: ./deploy/secrets/ts_authkey

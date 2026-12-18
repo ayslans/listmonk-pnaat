@@ -1,0 +1,14 @@
+**/node_modules
+static/admin/dist
+static/admin/assets/js/email-builder/dist
+tests
+docs
+dev
+uploads
+deploy/secrets
+deploy/.env
+backups
+listmonk
+.devcontainer
+.github
+.superpowers
