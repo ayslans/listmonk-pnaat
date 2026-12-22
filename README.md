@@ -27,6 +27,7 @@ Gerenciador de newsletters e listas de e-mail auto-hospedado, baseado no [listmo
 - [Operação](#operação)
 - [Boas práticas](#boas-práticas)
 - [Estrutura do repositório](#estrutura-do-repositório)
+- [Fluxo de contribuição](#fluxo-de-contribuição)
 - [Documentação](#documentação)
 - [Licença e créditos](#licença-e-créditos)
 
@@ -204,6 +205,13 @@ deploy/                 Dockerfile, Caddyfile, Tailscale, backup, testes e manua
 docker-compose.prod.yml stack de produção
 CLAUDE.md, .claude/     regras de engenharia para assistentes de código
 ```
+
+## Fluxo de contribuição
+
+1. Crie uma branch a partir de `main`.
+2. Abra um pull request com o que mudou, por quê e como foi verificado.
+
+O Dependabot propõe atualizações semanais de módulos Go, pacotes, imagens e actions. O PR-Agent comenta a revisão nos pull requests quando o secret `OPENAI_KEY` está cadastrado; quem tem acesso ao repositório pode pedir outra com o comentário `/review`.
 
 ## Documentação
 
